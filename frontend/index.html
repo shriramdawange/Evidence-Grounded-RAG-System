@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence-Grounded RAG</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#667085; --line:#e4e7ec; --accent:#2f5bea;
+          --ok:#067647; --ok-bg:#ecfdf3; --part:#b54708; --part-bg:#fffaeb; --bad:#b42318; --bad-bg:#fef3f2;
+          --na:#475467; --na-bg:#f2f4f7; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:12px 24px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; flex:1; }
+  header select, button { font:inherit; }
+  main { display:grid; grid-template-columns: minmax(280px, 380px) 1fr; gap:20px; padding:20px 24px; align-items:start; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  .card h2 { font-size:15px; margin:0 0 10px; }
+  .muted { color:var(--muted); font-size:13px; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:7px; padding:7px 14px; cursor:pointer; }
+  button.secondary { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  button.danger { background:#fff; color:var(--bad); border:1px solid #fecdca; }
+  button:disabled { opacity:.5; cursor:default; }
+  textarea, input[type=text] { width:100%; font:inherit; border:1px solid var(--line); border-radius:8px; padding:10px; }
+  textarea { min-height:80px; resize:vertical; }
+  .doc { display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-top:1px solid var(--line); }
+  .doc:first-of-type { border-top:0; }
+  .doc .meta { flex:1; min-width:0; }
+  .doc .name { font-weight:600; overflow-wrap:anywhere; }
+  .pill { display:inline-block; font-size:12px; font-weight:600; border-radius:999px; padding:2px 9px; white-space:nowrap; }
+  .SUPPORTED, .READY { background:var(--ok-bg); color:var(--ok); }
+  .PARTIALLY_SUPPORTED, .PROCESSING, .UPLOADED { background:var(--part-bg); color:var(--part); }
+  .CONTRADICTED, .FAILED { background:var(--bad-bg); color:var(--bad); }
+  .NOT_ENOUGH_EVIDENCE { background:var(--na-bg); color:var(--na); }
+  .claim { border:1px solid var(--line); border-radius:8px; padding:12px; margin:8px 0; }
+  .claim .text { font-weight:500; }
+  .cite { display:inline-block; font-size:12px; background:#eef2ff; color:#3538cd; border-radius:6px; padding:2px 7px; margin:4px 4px 0 0; }
+  .quote { font-size:13px; color:var(--muted); border-left:3px solid var(--line); padding-left:10px; margin:6px 0 0; }
+  .banner { border-radius:8px; padding:10px 12px; margin:10px 0; font-size:14px; }
+  .banner.warn { background:var(--part-bg); color:var(--part); }
+  .banner.bad { background:var(--bad-bg); color:var(--bad); }
+  .banner.info { background:var(--na-bg); color:var(--na); }
+  .answer { font-size:17px; padding:12px 0; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  details summary { cursor:pointer; color:var(--accent); margin-top:8px; }
+  pre { background:#0f1420; color:#dfe6f3; padding:12px; border-radius:8px; overflow:auto; font-size:12px; max-height:360px; }
+  .err { color:var(--bad); font-size:14px; margin-top:6px; }
+  .hidden { display:none !important; }
+  .tabs button { margin-right:6px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td, th { text-align:left; border-bottom:1px solid var(--line); padding:6px 4px; vertical-align:top; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Evidence-Grounded RAG</h1>
+  <label class="muted">Signed in as
+    <select id="keySelect">
+      <option value="dev-alice-key">alice (user)</option>
+      <option value="dev-bob-key">bob (user)</option>
+      <option value="dev-admin-key">admin</option>
+    </select>
+  </label>
+  <div class="tabs">
+    <button id="tabAsk">Ask</button>
+    <button id="tabAudit" class="secondary">Audit log</button>
+  </div>
+</header>
+
+<main id="askView">
+  <section>
+    <div class="card">
+      <h2>Upload documents</h2>
+      <p class="muted">PDF, DOCX, TXT or Markdown, up to 20 MB. Scanned PDFs without a text layer cannot be read yet.</p>
+      <form id="uploadForm" class="row">
+        <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md" multiple>
+        <button type="submit">Upload</button>
+      </form>
+      <div id="uploadMsg" class="err"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Your documents</h2>
+        <button class="secondary" id="refreshDocs">Refresh</button>
+      </div>
+      <p class="muted">Tick documents to limit the question to them. Leave all unticked to search everything you own.</p>
+      <div id="docs"></div>
+    </div>
+    <div class="card hidden" id="chunkCard">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="chunkTitle" style="margin:0">Chunks</h2>
+        <button class="secondary" id="closeChunks">Close</button>
+      </div>
+      <div id="chunkList" class="muted"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>Ask a question</h2>
+      <textarea id="question" placeholder="e.g. How many days of annual leave do employees get?"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button id="askBtn">Ask</button>
+        <span class="muted" id="askStatus"></span>
+      </div>
+      <div class="err" id="askErr"></div>
+    </div>
+    <div id="result"></div>
+  </section>
+</main>
+
+<main id="auditView" class="hidden" style="grid-template-columns:1fr">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Audit log</h2>
+      <button class="secondary" id="refreshAudit">Refresh</button>
+    </div>
+    <p class="muted">Admin only. Shows operational events (IDs and counts, never document text).</p>
+    <div id="auditTable"></div>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const KEY_STORAGE = "rag_api_key";
+let pollTimer = null;
+let lastAnswerId = null;
+
+function apiKey() { return $("keySelect").value; }
+function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const c of [].concat(children)) if (c != null) node.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return node;
+}
+function statusPill(status) { return el("span", { class: "pill " + status, text: status.replaceAll("_", " ") }); }
+
+async function api(path, opts = {}) {
+  const headers = { "X-API-Key": apiKey(), ...(opts.headers || {}) };
+  const res = await fetch(path, { ...opts, headers });
+  let body = null;
+  try { body = await res.json(); } catch (_) { body = null; }
+  if (!res.ok) throw new Error((body && body.error) || `Request failed (${res.status})`);
+  return body;
+}
+
+// ---------- documents ----------
+async function loadDocs() {
+  try {
+    const { documents } = await api("/api/documents");
+    const box = $("docs");
+    box.replaceChildren();
+    if (!documents.length) box.append(el("p", { class: "muted", text: "No documents yet." }));
+    for (const d of documents) {
+      const check = el("input", { type: "checkbox", value: d.id, class: "docCheck", ...(d.status === "READY" ? {} : { disabled: "" }) });
+      const meta = el("div", { class: "meta" }, [
+        el("div", { class: "name", text: d.filename }),
+        el("div", { class: "row" }, [statusPill(d.status),
+          el("span", { class: "muted", text: d.status === "READY" ? `${d.chunk_count} chunks` + (d.page_count ? `, ${d.page_count} pages` : "") : "" })]),
+        d.error ? el("div", { class: "err", text: d.error }) : null,
+        el("div", { class: "row", style: "margin-top:6px" }, [
+          el("button", { class: "secondary", onclick: () => showChunks(d) , text: "View chunks"}),
+          el("button", { class: "danger", onclick: () => removeDoc(d), text: "Delete"}),
+        ]),
+      ]);
+      box.append(el("label", { class: "doc" }, [check, meta]));
+    }
+    const pending = documents.some((d) => d.status === "UPLOADED" || d.status === "PROCESSING");
+    clearTimeout(pollTimer);
+    if (pending) pollTimer = setTimeout(loadDocs, 1500);
+  } catch (e) {
+    $("uploadMsg").textContent = e.message;
+  }
+}
+
+$("uploadForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const files = $("fileInput").files;
+  if (!files.length) return;
+  $("uploadMsg").textContent = "";
+  for (const f of files) {
+    const body = new FormData();
+    body.append("file", f);
+    try { await api("/api/documents", { method: "POST", body }); }
+    catch (e) { $("uploadMsg").textContent = `${f.name}: ${e.message}`; }
+  }
+  $("fileInput").value = "";
+  loadDocs();
+});
+
+async function removeDoc(d) {
+  if (!confirm(`Delete ${d.filename} and its search index?`)) return;
+  try { await api(`/api/documents/${d.id}`, { method: "DELETE" }); } catch (e) { alert(e.message); }
+  loadDocs();
+}
+
+async function showChunks(d) {
+  try {
+    const { chunks } = await api(`/api/documents/${d.id}/chunks`);
+    $("chunkTitle").textContent = `Chunks: ${d.filename}`;
+    const list = $("chunkList");
+    list.replaceChildren(...chunks.map((c) => el("details", {}, [
+      el("summary", { text: `chunk ${c.chunk_index} · ${c.page_number ? "page " + c.page_number : (c.section_title || "full text")} · ${c.token_count} tokens` }),
+      el("pre", { text: c.text }),
+      c.flags.length ? el("div", { class: "banner warn", text: "Instruction-like text detected. It is treated as data only." }) : null,
+    ])));
+    $("chunkCard").classList.remove("hidden");
+  } catch (e) { alert(e.message); }
+}
+$("closeChunks").addEventListener("click", () => $("chunkCard").classList.add("hidden"));
+$("refreshDocs").addEventListener("click", loadDocs);
+
+// ---------- questions ----------
+$("askBtn").addEventListener("click", ask);
+$("question").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) ask(); });
+
+async function ask() {
+  const question = $("question").value.trim();
+  if (!question) return;
+  const docIds = [...document.querySelectorAll(".docCheck:checked")].map((c) => c.value);
+  $("askBtn").disabled = true;
+  $("askStatus").textContent = "Searching, generating and verifying…";
+  $("askErr").textContent = "";
+  try {
+    const data = await api("/api/questions", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, document_ids: docIds.length ? docIds : null }),
+    });
+    renderResult(data);
+  } catch (e) {
+    $("askErr").textContent = e.message;
+  } finally {
+    $("askBtn").disabled = false;
+    $("askStatus").textContent = "";
+  }
+}
+
+function renderResult(r) {
+  lastAnswerId = r.answer_id;
+  const out = $("result");
+  const children = [];
+  const head = el("div", { class: "card" }, [
+    el("div", { class: "row", style: "justify-content:space-between" }, [
+      el("h2", { text: "Answer" }), statusPill(r.overall_status)]),
+    el("div", { class: "answer", text: r.answer }),
+    el("div", { class: "muted", text: `Confidence: ${Math.round(r.confidence.value * 100)}% (${r.confidence.label}) · ${r.latency_ms} ms` }),
+  ]);
+  if (r.abstained) head.append(el("div", { class: "banner info", text: "The supplied documents do not contain enough evidence for this answer. Reason: " + (r.abstain_reason || "unknown").replaceAll("_", " ") + "." }));
+  children.push(head);
+
+  if (r.conflicts && r.conflicts.length) {
+    children.push(el("div", { class: "card" }, [
+      el("h2", { text: "Sources that may disagree" }),
+      el("p", { class: "muted", text: "Possible conflicts between documents. Review these before relying on either statement." }),
+      ...r.conflicts.map((cf) => el("div", { class: "claim" }, cf.sources.map((s) =>
+        el("div", {}, [el("span", { class: "cite", text: `${s.filename} (${s.evidence_id})` }), el("div", { class: "quote", text: s.quote })])))),
+    ]));
+  }
+
+  if (r.claims.length) {
+    children.push(el("div", { class: "card" }, [
+      el("h2", { text: `Claims (${r.claims.length})` }),
+      ...r.claims.map((c) => el("div", { class: "claim" }, [
+        el("div", { class: "row", style: "justify-content:space-between" }, [el("span", { class: "text", text: c.text }), statusPill(c.status)]),
+        el("div", { class: "muted", text: c.reason }),
+        c.citations.length ? el("div", {}, c.citations.map((ci) => el("div", {}, [
+          el("span", { class: "cite", text: ci.label + (ci.relationship === "CONTRADICTS" ? " · conflicts" : "") }),
+          el("div", { class: "quote", text: ci.quote }),
+        ]))) : el("div", { class: "muted", text: "No source passage attached." }),
+      ])),
+    ]));
+  }
+
+  if (r.contradicted.length) children.push(el("div", { class: "banner bad", text: `${r.contradicted.length} claim(s) were contradicted by the documents and are not presented as fact.` }));
+  if (r.not_verified.length) children.push(el("div", { class: "banner info", text: `Not verified: ${r.not_verified.length} claim(s) lacked adequate evidence and are excluded from the answer.` }));
+
+  if (r.evidence.length) {
+    children.push(el("div", { class: "card" }, [
+      el("h2", { text: `Retrieved evidence (${r.evidence.length})` }),
+      ...r.evidence.map((e) => el("details", {}, [
+        el("summary", { text: `${e.evidence_id} · ${e.filename} · ${e.page_number ? "page " + e.page_number : (e.section_title || "full text")} · chunk ${e.chunk_index} · score ${e.score.toFixed(2)}${e.flagged ? " · ⚠ instruction-like text" : ""}` }),
+        el("pre", { text: e.text }),
+      ])),
+    ]));
+  }
+
+  children.push(el("div", { class: "card" }, [
+    el("h2", { text: "Feedback" }),
+    el("div", { class: "row" }, [
+      el("button", { class: "secondary", text: "👍 Helpful", onclick: () => feedback(1) }),
+      el("button", { class: "secondary", text: "👎 Not helpful", onclick: () => feedback(-1) }),
+      el("span", { class: "muted", id: "fbMsg" }),
+    ]),
+    el("details", {}, [el("summary", { text: "Retrieval and verification trace" }), el("pre", { text: JSON.stringify({ models: r.models, answer_id: r.answer_id }, null, 2) })]),
+  ]));
+  out.replaceChildren(...children);
+}
+
+async function feedback(rating) {
+  try {
+    await api(`/api/answers/${lastAnswerId}/feedback`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rating }) });
+    $("fbMsg").textContent = "Thanks, recorded.";
+  } catch (e) { $("fbMsg").textContent = e.message; }
+}
+
+// ---------- audit ----------
+async function loadAudit() {
+  try {
+    const { events } = await api("/api/admin/audit?limit=300");
+    const table = el("table", {}, [
+      el("tr", {}, ["Time", "Actor", "Event", "Resource", "Details"].map((h) => el("th", { text: h }))),
+      ...events.map((e) => el("tr", {}, [
+        el("td", { text: e.created_at }), el("td", { text: e.actor_id }), el("td", { text: e.event_type }),
+        el("td", { text: e.resource_id || "" }), el("td", { text: JSON.stringify(e.details) })])),
+    ]);
+    $("auditTable").replaceChildren(table);
+  } catch (e) { $("auditTable").replaceChildren(el("div", { class: "err", text: e.message })); }
+}
+$("refreshAudit").addEventListener("click", loadAudit);
+function showTab(which) {
+  $("askView").classList.toggle("hidden", which !== "ask");
+  $("auditView").classList.toggle("hidden", which !== "audit");
+  if (which === "audit") loadAudit();
+}
+$("tabAsk").addEventListener("click", () => showTab("ask"));
+$("tabAudit").addEventListener("click", () => showTab("audit"));
+
+// ---------- init ----------
+$("keySelect").value = localStorage.getItem(KEY_STORAGE) || "dev-alice-key";
+$("keySelect").addEventListener("change", () => {
+  localStorage.setItem(KEY_STORAGE, apiKey());
+  $("result").replaceChildren(); $("auditTable").replaceChildren();
+  loadDocs();
+});
+loadDocs();
+</script>
+</body>
+</html>

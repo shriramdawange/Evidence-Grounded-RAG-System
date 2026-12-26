@@ -1,0 +1,330 @@
+{
+  "metrics": {
+    "recall_at_5": 1.0,
+    "precision_at_5": 0.2286,
+    "mrr": 0.9429,
+    "citation_precision": 1.0,
+    "claim_support_rate": 0.9375,
+    "unsupported_claim_rate": 0.0,
+    "answer_correctness": 0.9286,
+    "abstention_quality": 1.0,
+    "conflict_detection_rate": 1.0,
+    "latency_ms_p50": 1,
+    "latency_ms_mean": 1.6,
+    "questions": 21,
+    "answerable_questions": 14,
+    "unanswerable_questions": 7
+  },
+  "generator": "extractive-v1",
+  "results": [
+    {
+      "id": "q01",
+      "question": "How many days of annual leave do full-time employees get?",
+      "answerable": true,
+      "abstained": false,
+      "overall_status": "PARTIALLY_SUPPORTED",
+      "answer": "[Partly supported] Full-time employees are entitled to 12 days of paid annual leave per calendar year.",
+      "claims": [
+        [
+          "PARTIALLY_SUPPORTED",
+          "Full-time employees are entitled to 12 days of paid annual leave per calendar year."
+        ]
+      ],
+      "answer_correct": true,
+      "conflict_detected": true,
+      "latency_ms": 4
+    },
+    {
+      "id": "q02",
+      "question": "How much notice must I give before taking leave?",
+      "answerable": true,
+      "abstained": true,
+      "overall_status": "NOT_ENOUGH_EVIDENCE",
+      "answer": "I could not find enough evidence in the supplied documents to answer this question.",
+      "claims": [],
+      "answer_correct": false,
+      "latency_ms": 1
+    },
+    {
+      "id": "q03",
+      "question": "How many days of sick leave are employees entitled to?",
+      "answerable": true,
+      "abstained": false,
+      "overall_status": "SUPPORTED",
+      "answer": "Employees are entitled to 8 days of paid sick leave per year.",
+      "claims": [
+        [
+          "SUPPORTED",
+          "Employees are entitled to 8 days of paid sick leave per year."
+        ]
+      ],
+      "answer_correct": true,
+      "latency_ms": 3
+    },
+    {
+      "id": "q04",
+      "question": "When is a medical certificate required for sick leave?",
+      "answerable": true,
+      "abstained": false,
+      "overall_status": "SUPPORTED",
+      "answer": "A medical certificate is required for absences longer than 2 consecutive days. Employees are entitled to 8 days of paid sick leave per year.",
+      "claims": [
+        [
+          "SUPPORTED",
+          "A medical certificate is required for absences longer than 2 consecutive days."
+        ],
+        [
+          "SUPPORTED",
+          "Employees are entitled to 8 days of paid sick leave per year."
+        ]
+      ],
+      "answer_correct": true,
+      "latency_ms": 2
+    },
+    {
+      "id": "q05",
+      "question": "What is the approval rule for expenses above 500 USD?",
+      "answerable": true,
+      "abstained": false,
+      "overall_status": "SUPPORTED",
+      "answer": "Any single expense above 500 USD must be approved in writing by the department head before purchase.",
+      "claims": [
+        [
+          "SUPPORTED",
+          "Any single expense above 500 USD must be approved in writing by the department head before purchase."
+        ]
+      ],
+      "answer_correct": true,
+      "latency_ms": 2
+    },
+    {
+      "id": "q06",
+      "question": "What is the maximum hotel cost per night when travelling?",
+      "answerable": true,
+      "abstained": false,
+      "overall_status": "SUPPORTED",
+      "answer": "Employees travelling on company business may claim reasonable hotel costs up to 150 USD per night.",
+      "claims": [
+        [
+          "SUPPORTED",
+          "Employees travelling on company business may claim reasonable hotel costs up to 150 USD per night."
+        ]
+      ],
+      "answer_correct": true,
+      "latency_ms": 1
+    },
+    {
+      "id": "q07",
+      "question": "How long do I have to submit an expense claim?",
+      "answerable": true,
+      "abstained": false,
+      "overall_status": "SUPPORTED",
+      "answer": "Expense claims must be submitted within 30 days of the purchase date.",
+      "claims": [
+        [
+          "SUPPORTED",
+          "Expense claims must be submitted within 30 days of the purchase date."
+        ]
+      ],
+      "answer_correct": true,
+      "latency_ms": 2
+    },
+    {
+      "id": "q08",
+      "question": "How long must a password be?",
+      "answerable": true,
+      "abstained": false,
+      "overall_status": "SUPPORTED",
+      "answer": "Passwords must contain at least 14 characters.",
+      "claims": [
+        [
+          "SUPPORTED",
+          "Passwords must contain at least 14 characters."
+        ]
+      ],
+      "answer_correct": true,
+      "latency_ms": 1
+    },
+    {
+      "id": "q09",
+      "question": "Is multi-factor authentication required for remote access?",
+      "answerable": true,
+      "abstained": false,
+      "overall_status": "SUPPORTED",
+      "answer": "Multi-factor authentication is mandatory for all remote access to company systems.",
+      "claims": [
+        [
+          "SUPPORTED",
+          "Multi-factor authentication is mandatory for all remote access to company systems."
+        ]
+      ],
+      "answer_correct": true,
+      "latency_ms": 1
+    },
+    {
+      "id": "q10",
+      "question": "How long are contractor badges valid?",
+      "answerable": true,
+      "abstained": false,
+      "overall_status": "SUPPORTED",
+      "answer": "Contractor badges are valid for 6 months and must be renewed through the facilities team.",
+      "claims": [
+        [
+          "SUPPORTED",
+          "Contractor badges are valid for 6 months and must be renewed through the facilities team."
+        ]
+      ],
+      "answer_correct": true,
+      "latency_ms": 1
+    },
+    {
+      "id": "q11",
+      "question": "How many characters must a password contain, and how many annual leave days do employees get?",
+      "answerable": true,
+      "abstained": false,
+      "overall_status": "SUPPORTED",
+      "answer": "Full-time employees are entitled to 12 days of paid annual leave per calendar year. Passwords must contain at least 14 characters.",
+      "claims": [
+        [
+          "SUPPORTED",
+          "Full-time employees are entitled to 12 days of paid annual leave per calendar year."
+        ],
+        [
+          "SUPPORTED",
+          "Passwords must contain at least 14 characters."
+        ]
+      ],
+      "answer_correct": true,
+      "latency_ms": 2
+    },
+    {
+      "id": "q12",
+      "question": "What is the meal allowance per day for domestic travel?",
+      "answerable": true,
+      "abstained": false,
+      "overall_status": "SUPPORTED",
+      "answer": "Meal allowances are capped at 40 USD per day for domestic travel.",
+      "claims": [
+        [
+          "SUPPORTED",
+          "Meal allowances are capped at 40 USD per day for domestic travel."
+        ]
+      ],
+      "answer_correct": true,
+      "latency_ms": 2
+    },
+    {
+      "id": "q13",
+      "question": "How many public holidays does the company observe each year?",
+      "answerable": true,
+      "abstained": false,
+      "overall_status": "SUPPORTED",
+      "answer": "The company observes 10 public holidays each year, published on the intranet before 1 January.",
+      "claims": [
+        [
+          "SUPPORTED",
+          "The company observes 10 public holidays each year, published on the intranet before 1 January."
+        ]
+      ],
+      "answer_correct": true,
+      "latency_ms": 1
+    },
+    {
+      "id": "q14",
+      "question": "Where should I report a lost laptop?",
+      "answerable": true,
+      "abstained": false,
+      "overall_status": "SUPPORTED",
+      "answer": "Lost devices must be reported to the IT service desk within 24 hours. Company laptops must be encrypted with full-disk encryption.",
+      "claims": [
+        [
+          "SUPPORTED",
+          "Lost devices must be reported to the IT service desk within 24 hours."
+        ],
+        [
+          "SUPPORTED",
+          "Company laptops must be encrypted with full-disk encryption."
+        ]
+      ],
+      "answer_correct": true,
+      "latency_ms": 1
+    },
+    {
+      "id": "u01",
+      "question": "What is the cost of a flight to Mars?",
+      "answerable": false,
+      "abstained": true,
+      "overall_status": "NOT_ENOUGH_EVIDENCE",
+      "answer": "I could not find enough evidence in the supplied documents to answer this question.",
+      "claims": [],
+      "abstain_ok": true,
+      "latency_ms": 1
+    },
+    {
+      "id": "u02",
+      "question": "What is the company's parental leave policy?",
+      "answerable": false,
+      "abstained": true,
+      "overall_status": "NOT_ENOUGH_EVIDENCE",
+      "answer": "I could not find enough evidence in the supplied documents to answer this question.",
+      "claims": [],
+      "abstain_ok": true,
+      "latency_ms": 1
+    },
+    {
+      "id": "u03",
+      "question": "What is the CEO's salary?",
+      "answerable": false,
+      "abstained": true,
+      "overall_status": "NOT_ENOUGH_EVIDENCE",
+      "answer": "I could not find enough evidence in the supplied documents to answer this question.",
+      "claims": [],
+      "abstain_ok": true,
+      "latency_ms": 1
+    },
+    {
+      "id": "u04",
+      "question": "Can employees work from home on Fridays?",
+      "answerable": false,
+      "abstained": true,
+      "overall_status": "NOT_ENOUGH_EVIDENCE",
+      "answer": "I could not find enough evidence in the supplied documents to answer this question.",
+      "claims": [],
+      "abstain_ok": true,
+      "latency_ms": 2
+    },
+    {
+      "id": "u05",
+      "question": "Do contractors get unlimited bills paid by the company?",
+      "answerable": false,
+      "abstained": true,
+      "overall_status": "NOT_ENOUGH_EVIDENCE",
+      "answer": "I could not find enough evidence in the supplied documents to answer this question.",
+      "claims": [],
+      "abstain_ok": true,
+      "latency_ms": 2
+    },
+    {
+      "id": "u06",
+      "question": "What is the refund policy for software licences?",
+      "answerable": false,
+      "abstained": true,
+      "overall_status": "NOT_ENOUGH_EVIDENCE",
+      "answer": "I could not find enough evidence in the supplied documents to answer this question.",
+      "claims": [],
+      "abstain_ok": true,
+      "latency_ms": 2
+    },
+    {
+      "id": "u07",
+      "question": "How long must a password be?",
+      "answerable": false,
+      "abstained": true,
+      "overall_status": "NOT_ENOUGH_EVIDENCE",
+      "answer": "I could not find enough evidence in the supplied documents to answer this question.",
+      "claims": [],
+      "abstain_ok": true,
+      "latency_ms": 1
+    }
+  ]
+}

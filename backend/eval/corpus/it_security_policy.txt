@@ -1,0 +1,8 @@
+IT Security Policy
+
+Passwords
+Passwords must contain at least 14 characters. Employees must not share passwords with colleagues.
+Multi-factor authentication is mandatory for all remote access to company systems.
+
+Devices
+Company laptops must be encrypted with full-disk encryption. Lost devices must be reported to the IT service desk within 24 hours.
