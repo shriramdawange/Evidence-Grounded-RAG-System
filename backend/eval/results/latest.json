@@ -10,7 +10,7 @@
     "abstention_quality": 1.0,
     "conflict_detection_rate": 1.0,
     "latency_ms_p50": 1,
-    "latency_ms_mean": 1.2,
+    "latency_ms_mean": 1.6,
     "questions": 21,
     "answerable_questions": 14,
     "unanswerable_questions": 7
@@ -32,7 +32,7 @@
       ],
       "answer_correct": true,
       "conflict_detected": true,
-      "latency_ms": 2
+      "latency_ms": 4
     },
     {
       "id": "q02",
@@ -59,7 +59,7 @@
         ]
       ],
       "answer_correct": true,
-      "latency_ms": 2
+      "latency_ms": 3
     },
     {
       "id": "q04",
@@ -95,7 +95,7 @@
         ]
       ],
       "answer_correct": true,
-      "latency_ms": 1
+      "latency_ms": 2
     },
     {
       "id": "q06",
@@ -127,7 +127,7 @@
         ]
       ],
       "answer_correct": true,
-      "latency_ms": 1
+      "latency_ms": 2
     },
     {
       "id": "q08",
@@ -211,7 +211,7 @@
         ]
       ],
       "answer_correct": true,
-      "latency_ms": 1
+      "latency_ms": 2
     },
     {
       "id": "q13",
@@ -291,7 +291,7 @@
       "answer": "I could not find enough evidence in the supplied documents to answer this question.",
       "claims": [],
       "abstain_ok": true,
-      "latency_ms": 1
+      "latency_ms": 2
     },
     {
       "id": "u05",
@@ -302,7 +302,7 @@
       "answer": "I could not find enough evidence in the supplied documents to answer this question.",
       "claims": [],
       "abstain_ok": true,
-      "latency_ms": 1
+      "latency_ms": 2
     },
     {
       "id": "u06",
@@ -313,7 +313,7 @@
       "answer": "I could not find enough evidence in the supplied documents to answer this question.",
       "claims": [],
       "abstain_ok": true,
-      "latency_ms": 1
+      "latency_ms": 2
     },
     {
       "id": "u07",
